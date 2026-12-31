@@ -15,6 +15,7 @@ import { ElectricalSafetyAssessment } from './components/ElectricalSafetyAssessm
 import { GasKitchenAssessment } from './components/GasKitchenAssessment';
 import { StructuralSafetyAssessment } from './components/StructuralSafetyAssessment';
 import { HomeSecurityAssessment } from './components/HomeSecurityAssessment';
+import { EmergencyPreparednessAssessment } from './components/EmergencyPreparednessAssessment';
 import { Dashboard } from './components/Dashboard';
 import { SafetyGuidelines } from './components/SafetyGuidelines';
 import { ChecklistHistory } from './components/ChecklistHistory';
@@ -490,6 +491,15 @@ export default function App() {
                 type="button"
                 role="tab"
                 className="view-tab"
+                aria-selected={assessmentSubTab === 'emergency-prep'}
+                onClick={() => setAssessmentSubTab('emergency-prep')}
+              >
+                Emergency Prep
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
                 aria-selected={assessmentSubTab === 'inspector'}
                 onClick={() => setAssessmentSubTab('inspector')}
               >
@@ -573,6 +583,11 @@ export default function App() {
                   />
                 ) : assessmentSubTab === 'home-security' ? (
                   <HomeSecurityAssessment
+                    assessment={activeAssessment}
+                    onUpdateItem={handleUpdateItem}
+                  />
+                ) : assessmentSubTab === 'emergency-prep' ? (
+                  <EmergencyPreparednessAssessment
                     assessment={activeAssessment}
                     onUpdateItem={handleUpdateItem}
                   />
