@@ -8,6 +8,7 @@ import {
 import { calculateAssessmentScore } from './utils/scoring';
 import {
   DEFAULT_USER_PROFILE,
+  INITIAL_SNAPSHOTS,
   exportFullDatabase,
   loadAssessments,
   loadSnapshots,
@@ -59,7 +60,7 @@ const NAV_ITEMS = [
   { id: 'assessment', label: 'Assessment', Icon: ClipboardCheckIcon },
   { id: 'guidelines', label: 'Safety Guidelines', Icon: BookOpenIcon },
   { id: 'emergency-guide', label: 'Emergency Guide', Icon: AlertTriangleIcon },
-  { id: 'history', label: 'Checklist History', Icon: HistoryIcon },
+  { id: 'history', label: 'Assessment History', Icon: HistoryIcon },
   { id: 'settings', label: 'Settings', Icon: SettingsIcon },
 ];
 
@@ -160,11 +161,21 @@ export default function App() {
   }
 
   function handleSaveSnapshot() {
+    const completed = scoreResult.counts.safe + scoreResult.counts.na;
+    const total =
+      completed +
+      scoreResult.counts.risk +
+      scoreResult.counts.attention +
+      (scoreResult.counts.incomplete || 0);
+    const completionPct = total > 0 ? Math.round((completed / total) * 100) : 100;
+
     const snap = {
       id: `snap-${Date.now()}`,
       propertyId: activeAssessment.id,
       propertyName: activeAssessment.name,
       score: scoreResult.overallScore,
+      riskLabel: scoreResult.grade.label,
+      completionPct,
       safeCount: scoreResult.counts.safe,
       openCount: scoreResult.counts.risk + scoreResult.counts.attention,
       createdAt: new Date().toISOString(),
@@ -213,7 +224,7 @@ export default function App() {
     setUserProfile(DEFAULT_USER_PROFILE);
     setAssessments(INITIAL_ASSESSMENTS);
     setActiveId(INITIAL_ASSESSMENTS[0].id);
-    setSnapshots([]);
+    setSnapshots(INITIAL_SNAPSHOTS);
   }
 
   function selectNav(navId) {

@@ -68,9 +68,34 @@ export function saveAssessments(assessments) {
   return safeWrite(DB_KEYS.assessments, assessments);
 }
 
+export const INITIAL_SNAPSHOTS = [
+  {
+    id: 'snap-seed-2',
+    propertyId: 'home-primary',
+    propertyName: 'Maple Street Residence',
+    score: 76,
+    riskLabel: 'Moderate Risk',
+    completionPct: 95,
+    safeCount: 25,
+    openCount: 11,
+    createdAt: '2026-12-15T10:30:00.000Z',
+  },
+  {
+    id: 'snap-seed-1',
+    propertyId: 'home-primary',
+    propertyName: 'Maple Street Residence',
+    score: 62,
+    riskLabel: 'Elevated Risk',
+    completionPct: 84,
+    safeCount: 21,
+    openCount: 14,
+    createdAt: '2026-11-02T16:15:00.000Z',
+  },
+];
+
 export function loadSnapshots() {
-  const saved = safeRead(DB_KEYS.snapshots, []);
-  return Array.isArray(saved) ? saved : [];
+  const saved = safeRead(DB_KEYS.snapshots, null);
+  return Array.isArray(saved) ? saved : INITIAL_SNAPSHOTS;
 }
 
 export function saveSnapshots(snapshots) {
