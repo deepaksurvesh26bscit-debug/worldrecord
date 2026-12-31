@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ASSESSMENT_ITEMS, CATEGORIES } from '../data/assessmentData';
 import { AlertTriangleIcon, CategoryIcon, CheckCircleIcon, ClipboardCheckIcon, ShieldCheckIcon } from './Icons';
+import { RiskCharts } from './RiskCharts';
 
 export function Dashboard({
   assessment,
@@ -110,6 +111,12 @@ export function Dashboard({
           </div>
         </article>
       </section>
+
+      {/* Risk Analysis Charts */}
+      <RiskCharts
+        scoreResult={scoreResult}
+        onSelectCategoryInInspector={onSelectCategoryInInspector}
+      />
 
       {/* Interactive Zone Safety Scores */}
       <section className="card card-pad" aria-label="Zone Safety Scores">

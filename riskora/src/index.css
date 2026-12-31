@@ -1312,6 +1312,105 @@
     grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 0.85rem;
   }
+
+  /* Risk Analysis Charts */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 960px) {
+    .charts-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .chart-card {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .donut-layout {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .donut-svg {
+    width: 124px;
+    height: 124px;
+    flex-shrink: 0;
+  }
+
+  .chart-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .chart-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-label {
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .legend-val {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .bar-chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .hazard-bars-stack {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .hazard-bar-item {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .hazard-zone-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+    gap: 0.45rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .hazard-zone-mini {
+    background: var(--bg-surface-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.55rem;
+    display: grid;
+    gap: 0.1rem;
+  }
 }
 
 @layer utilities {
