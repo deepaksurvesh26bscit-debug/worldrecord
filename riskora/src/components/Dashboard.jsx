@@ -12,6 +12,8 @@ export function Dashboard({
   onSelectCategoryInInspector,
   onToggleMitigated,
   onUpdateItem,
+  onExportPdf,
+  onDownloadReport,
 }) {
   const [riskFilter, setRiskFilter] = useState('all');
   const [showAllCompleted, setShowAllCompleted] = useState(false);
@@ -143,13 +145,29 @@ export function Dashboard({
             <h2 className="dash-section-title">Safety Scores by Zone</h2>
             <p className="dash-section-sub">Click any zone to inspect its checklist items directly.</p>
           </div>
-          <button
-            type="button"
-            className="btn no-print"
-            onClick={() => onNavigateTab('inspector')}
-          >
-            Open Full Inspector
-          </button>
+          <div className="no-print" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={onDownloadReport}
+            >
+              Download Report
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={onExportPdf}
+            >
+              Export PDF
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => onNavigateTab('inspector')}
+            >
+              Open Full Inspector
+            </button>
+          </div>
         </div>
 
         <div className="dash-zones-grid">

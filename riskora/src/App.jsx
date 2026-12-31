@@ -6,7 +6,10 @@ import {
   createDefaultResponses,
 } from './data/assessmentData';
 import { calculateAssessmentScore } from './utils/scoring';
-import { generateAssessmentPdfReport } from './utils/pdfReport';
+import {
+  downloadAssessmentHtmlReport,
+  generateAssessmentPdfReport,
+} from './utils/pdfReport';
 import {
   DEFAULT_USER_PROFILE,
   INITIAL_SNAPSHOTS,
@@ -564,9 +567,26 @@ export default function App() {
               setActiveNav('assessment');
             }}
             onToggleMitigated={(itemId, mitigated) =>
-              handleUpdateItem(itemId, { mitigated })
+              handleUpdateItem(itemId, {
+                mitigated,
+                taskStatus: mitigated ? 'complete' : 'pending',
+              })
             }
             onUpdateItem={handleUpdateItem}
+            onExportPdf={() =>
+              generateAssessmentPdfReport({
+                assessment: activeAssessment,
+                scoreResult,
+                userProfile,
+              })
+            }
+            onDownloadReport={() =>
+              downloadAssessmentHtmlReport({
+                assessment: activeAssessment,
+                scoreResult,
+                userProfile,
+              })
+            }
           />
         )}
 

@@ -32,7 +32,7 @@ function formatTaskStatus(taskStatus) {
   return 'Pending';
 }
 
-export function generateAssessmentPdfReport({ assessment, scoreResult, userProfile }) {
+export function buildReportHtml({ assessment, scoreResult, userProfile }) {
   const propLabel =
     PROPERTY_TYPES.find((p) => p.id === assessment.propertyType)?.label || assessment.propertyType;
   const categoryMap = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.name]));
@@ -104,7 +104,7 @@ export function generateAssessmentPdfReport({ assessment, scoreResult, userProfi
           )
           .join('');
 
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -266,6 +266,25 @@ export function generateAssessmentPdfReport({ assessment, scoreResult, userProfi
     </table>
   </body>
 </html>`;
+}
+
+export function downloadAssessmentHtmlReport({ assessment, scoreResult, userProfile }) {
+  const html = buildReportHtml({ assessment, scoreResult, userProfile });
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const slug = (assessment.name || 'home')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `riskora-report-${slug || 'home'}-${new Date().toISOString().slice(0, 10)}.html`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function generateAssessmentPdfReport({ assessment, scoreResult, userProfile }) {
+  const html = buildReportHtml({ assessment, scoreResult, userProfile });
 
   const printFrame = document.createElement('iframe');
   printFrame.style.position = 'fixed';
