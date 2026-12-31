@@ -154,7 +154,7 @@ function TopicIcon({ id, size = 18 }) {
   return <ShieldCheckIcon size={size} />;
 }
 
-export function SafetyGuidelines({ onStartZoneAssessment }) {
+export function SafetyGuidelines({ onStartZoneAssessment, onOpenEmergencyGuide }) {
   const [selectedTopic, setSelectedTopic] = useState('all');
   const [query, setQuery] = useState('');
   const [reviewedIds, setReviewedIds] = useState({});
@@ -198,6 +198,16 @@ export function SafetyGuidelines({ onStartZoneAssessment }) {
           <span className="badge badge-hazard mono">
             {reviewedCount} / {totalInstructions} Reviewed
           </span>
+          {onOpenEmergencyGuide && (
+            <button
+              type="button"
+              className="btn no-print"
+              style={{ borderColor: 'var(--risk-critical)', color: 'var(--risk-critical-text)' }}
+              onClick={onOpenEmergencyGuide}
+            >
+              Emergency Response Guide →
+            </button>
+          )}
           <input
             type="search"
             className="text-input"

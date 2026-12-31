@@ -18,11 +18,13 @@ import { HomeSecurityAssessment } from './components/HomeSecurityAssessment';
 import { EmergencyPreparednessAssessment } from './components/EmergencyPreparednessAssessment';
 import { Dashboard } from './components/Dashboard';
 import { SafetyGuidelines } from './components/SafetyGuidelines';
+import { EmergencyResponseGuide } from './components/EmergencyResponseGuide';
 import { ChecklistHistory } from './components/ChecklistHistory';
 import { SettingsView } from './components/SettingsView';
 import { NewPropertyModal } from './components/NewPropertyModal';
 import { LandingPage } from './components/LandingPage';
 import {
+  AlertTriangleIcon,
   BookOpenIcon,
   ClipboardCheckIcon,
   CloseIcon,
@@ -45,6 +47,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', Icon: DashboardIcon },
   { id: 'assessment', label: 'Assessment', Icon: ClipboardCheckIcon },
   { id: 'guidelines', label: 'Safety Guidelines', Icon: BookOpenIcon },
+  { id: 'emergency-guide', label: 'Emergency Guide', Icon: AlertTriangleIcon },
   { id: 'history', label: 'Checklist History', Icon: HistoryIcon },
   { id: 'settings', label: 'Settings', Icon: SettingsIcon },
 ];
@@ -619,6 +622,16 @@ export default function App() {
         {activeNav === 'guidelines' && (
           <SafetyGuidelines
             onStartZoneAssessment={(subTab) => {
+              setAssessmentSubTab(subTab);
+              setActiveNav('assessment');
+            }}
+            onOpenEmergencyGuide={() => setActiveNav('emergency-guide')}
+          />
+        )}
+
+        {activeNav === 'emergency-guide' && (
+          <EmergencyResponseGuide
+            onNavigateAssessment={(subTab) => {
               setAssessmentSubTab(subTab);
               setActiveNav('assessment');
             }}
