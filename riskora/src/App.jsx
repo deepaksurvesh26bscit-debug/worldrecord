@@ -6,6 +6,7 @@ import {
   createDefaultResponses,
 } from './data/assessmentData';
 import { calculateAssessmentScore } from './utils/scoring';
+import { generateAssessmentPdfReport } from './utils/pdfReport';
 import {
   DEFAULT_USER_PROFILE,
   INITIAL_SNAPSHOTS,
@@ -299,10 +300,17 @@ export default function App() {
             <button
               type="button"
               className="btn"
-              onClick={() => window.print()}
+              onClick={() =>
+                generateAssessmentPdfReport({
+                  assessment: activeAssessment,
+                  scoreResult,
+                  userProfile,
+                })
+              }
+              title="Generate and save PDF assessment report"
             >
               <PrinterIcon size={15} />
-              <span>Report</span>
+              <span>Export PDF</span>
             </button>
 
             <button
