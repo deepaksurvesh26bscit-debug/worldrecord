@@ -9,6 +9,7 @@ import { calculateAssessmentScore } from './utils/scoring';
 import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
+import { ChecklistManagement } from './components/ChecklistManagement';
 import { AssessmentPrep } from './components/AssessmentPrep';
 import { FireSafetyAssessment } from './components/FireSafetyAssessment';
 import { ElectricalSafetyAssessment } from './components/ElectricalSafetyAssessment';
@@ -517,6 +518,15 @@ export default function App() {
               >
                 Action Plan ({openActionCount})
               </button>
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
+                aria-selected={assessmentSubTab === 'tasks'}
+                onClick={() => setAssessmentSubTab('tasks')}
+              >
+                Checklist Tasks ({scoreResult.checklistTasks.length})
+              </button>
             </div>
           )}
         </section>
@@ -602,11 +612,23 @@ export default function App() {
                     onSelectCategory={setInspectorCategory}
                     onUpdateItem={handleUpdateItem}
                   />
+                ) : assessmentSubTab === 'tasks' ? (
+                  <ChecklistManagement
+                    checklistTasks={scoreResult.checklistTasks}
+                    onUpdateItem={handleUpdateItem}
+                    onSelectCategoryInInspector={(catId) => {
+                      setInspectorCategory(catId);
+                      setAssessmentSubTab('inspector');
+                    }}
+                  />
                 ) : (
                   <ActionPlan
                     actionItems={scoreResult.actionItems}
                     onToggleMitigated={(itemId, mitigated) =>
-                      handleUpdateItem(itemId, { mitigated })
+                      handleUpdateItem(itemId, {
+                        mitigated,
+                        taskStatus: mitigated ? 'complete' : 'pending',
+                      })
                     }
                   />
                 )}

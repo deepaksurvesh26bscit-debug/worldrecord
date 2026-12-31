@@ -167,10 +167,17 @@ export function calculateAssessmentScore(assessment) {
     if (effectiveStatus === 'unanswered') {
       catStat.incompleteCount += 1;
       const priority = classifyRiskPriority(item, 'attention', matchingHazards, household);
+      const taskStatus =
+        resp.taskStatus === 'complete'
+          ? 'complete'
+          : resp.taskStatus === 'in_progress'
+          ? 'in_progress'
+          : 'pending';
       incompleteItems.push({
         ...item,
         rawStatus: 'unanswered',
         mitigated: false,
+        taskStatus,
         note: resp.note || '',
         matchingHazards,
         potentialGain: 0,
@@ -200,11 +207,19 @@ export function calculateAssessmentScore(assessment) {
     if (rawStatus === 'risk' || rawStatus === 'attention') {
       const potentialGain = possiblePts * (1 - factor);
       const priority = classifyRiskPriority(item, rawStatus, matchingHazards, household);
+      const isMitigated = Boolean(resp.mitigated);
+      const taskStatus =
+        isMitigated || resp.taskStatus === 'complete'
+          ? 'complete'
+          : resp.taskStatus === 'in_progress'
+          ? 'in_progress'
+          : 'pending';
 
       actionItems.push({
         ...item,
         rawStatus,
-        mitigated: Boolean(resp.mitigated),
+        mitigated: isMitigated,
+        taskStatus,
         note: resp.note || '',
         matchingHazards,
         potentialGain: Math.round(potentialGain * 10) / 10,
@@ -256,6 +271,14 @@ export function calculateAssessmentScore(assessment) {
     ...incompleteItems,
   ].sort((a, b) => b.priorityScore - a.priorityScore);
 
+  const checklistTasks = [...actionItems, ...incompleteItems].sort((a, b) => {
+    const order = { pending: 0, in_progress: 1, complete: 2 };
+    if (order[a.taskStatus] !== order[b.taskStatus]) {
+      return order[a.taskStatus] - order[b.taskStatus];
+    }
+    return b.priorityScore - a.priorityScore;
+  });
+
   return {
     overallScore: calibratedScore,
     grade: getRiskGrade(calibratedScore),
@@ -263,6 +286,7 @@ export function calculateAssessmentScore(assessment) {
     actionItems,
     incompleteItems,
     followUpChecklist,
+    checklistTasks,
     priorityGroups,
     priorityCounts,
     counts: allCounts,
