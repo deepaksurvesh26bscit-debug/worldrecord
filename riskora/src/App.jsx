@@ -6,6 +6,20 @@ import {
   createDefaultResponses,
 } from './data/assessmentData';
 import { calculateAssessmentScore } from './utils/scoring';
+import {
+  DEFAULT_USER_PROFILE,
+  exportFullDatabase,
+  loadAssessments,
+  loadSnapshots,
+  loadThemePreference,
+  loadUserProfile,
+  resetAllStorage,
+  saveAssessments,
+  saveFollowUpChecklistForProperty,
+  saveSnapshots,
+  saveThemePreference,
+  saveUserProfile,
+} from './utils/storage';
 import { RiskGauge } from './components/RiskGauge';
 import { AssessmentInspector } from './components/AssessmentInspector';
 import { ActionPlan } from './components/ActionPlan';
@@ -40,10 +54,6 @@ import {
   SunIcon,
 } from './components/Icons';
 
-const STORAGE_KEY = 'riskora_assessments_v1';
-const SNAPSHOTS_KEY = 'riskora_snapshots_v1';
-const THEME_KEY = 'riskora_theme_v1';
-
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', Icon: DashboardIcon },
   { id: 'assessment', label: 'Assessment', Icon: ClipboardCheckIcon },
@@ -53,77 +63,34 @@ const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', Icon: SettingsIcon },
 ];
 
-function loadInitialAssessments() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // Fallback to defaults if storage is unavailable
-  }
-  return INITIAL_ASSESSMENTS;
-}
-
-function loadInitialSnapshots() {
-  try {
-    const raw = localStorage.getItem(SNAPSHOTS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // Fallback to empty
-  }
-  return [];
-}
-
-function loadInitialTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // Ignore storage errors
-  }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 export default function App() {
-  const [assessments, setAssessments] = useState(loadInitialAssessments);
-  const [snapshots, setSnapshots] = useState(loadInitialSnapshots);
+  const [userProfile, setUserProfile] = useState(loadUserProfile);
+  const [assessments, setAssessments] = useState(loadAssessments);
+  const [snapshots, setSnapshots] = useState(loadSnapshots);
   const [activeId, setActiveId] = useState(() => assessments[0]?.id || 'home-primary');
   const [view, setView] = useState('landing');
   const [activeNav, setActiveNav] = useState('dashboard');
   const [assessmentSubTab, setAssessmentSubTab] = useState('inspector');
   const [inspectorCategory, setInspectorCategory] = useState('all');
-  const [theme, setTheme] = useState(loadInitialTheme);
+  const [theme, setTheme] = useState(loadThemePreference);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // Ignore storage errors
-    }
+    saveThemePreference(theme);
   }, [theme]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(assessments));
-    } catch {
-      // Ignore storage errors
-    }
+    saveUserProfile(userProfile);
+  }, [userProfile]);
+
+  useEffect(() => {
+    saveAssessments(assessments);
   }, [assessments]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots));
-    } catch {
-      // Ignore storage errors
-    }
+    saveSnapshots(snapshots);
   }, [snapshots]);
 
   const activeAssessment =
@@ -133,6 +100,12 @@ export default function App() {
     () => calculateAssessmentScore(activeAssessment),
     [activeAssessment]
   );
+
+  useEffect(() => {
+    if (activeAssessment?.id) {
+      saveFollowUpChecklistForProperty(activeAssessment.id, scoreResult.checklistTasks);
+    }
+  }, [activeAssessment?.id, scoreResult.checklistTasks]);
 
   function updateActiveAssessment(updater) {
     setAssessments((prev) =>
@@ -223,7 +196,8 @@ export default function App() {
   }
 
   function handleExportJson() {
-    const blob = new Blob([JSON.stringify({ assessments, snapshots }, null, 2)], {
+    const db = exportFullDatabase();
+    const blob = new Blob([JSON.stringify(db, null, 2)], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
@@ -235,6 +209,8 @@ export default function App() {
   }
 
   function handleResetSample() {
+    resetAllStorage();
+    setUserProfile(DEFAULT_USER_PROFILE);
     setAssessments(INITIAL_ASSESSMENTS);
     setActiveId(INITIAL_ASSESSMENTS[0].id);
     setSnapshots([]);
@@ -677,8 +653,15 @@ export default function App() {
 
         {activeNav === 'settings' && (
           <SettingsView
+            userProfile={userProfile}
             assessment={activeAssessment}
+            assessmentsCount={assessments.length}
+            snapshotsCount={snapshots.length}
+            followUpCount={scoreResult.checklistTasks.length}
             theme={theme}
+            onUpdateUserProfile={(patch) =>
+              setUserProfile((prev) => ({ ...prev, ...patch, updatedAt: new Date().toISOString() }))
+            }
             onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             onUpdateProperty={(patch) =>
               updateActiveAssessment((curr) => ({ ...curr, ...patch }))

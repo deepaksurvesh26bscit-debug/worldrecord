@@ -1,8 +1,15 @@
 import { PROPERTY_TYPES } from '../data/assessmentData';
 
+const USER_ROLES = ['Homeowner', 'Renter / Tenant', 'Landlord / Property Manager', 'Safety Inspector'];
+
 export function SettingsView({
+  userProfile,
   assessment,
+  assessmentsCount,
+  snapshotsCount,
+  followUpCount,
   theme,
+  onUpdateUserProfile,
   onToggleTheme,
   onUpdateProperty,
   onExportJson,
@@ -10,11 +17,99 @@ export function SettingsView({
 }) {
   return (
     <div className="dashboard-grid">
-      <section className="card card-pad">
-        <h2 className="dash-section-title">Application &amp; Property Settings</h2>
-        <p className="dash-section-sub">
-          Configure appearance, active property details, and local data management.
-        </p>
+      <section className="card card-pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <div>
+          <h2 className="dash-section-title">User Profile, Storage &amp; Settings</h2>
+          <p className="dash-section-sub">
+            All user profiles, assessment results, and follow-up checklists are saved locally in your browser.
+          </p>
+        </div>
+        <span className="badge badge-hazard">LocalStorage Active</span>
+      </section>
+
+      {/* User Profile Card */}
+      <section className="card card-pad" aria-label="User Profile" style={{ display: 'grid', gap: '1rem' }}>
+        <div className="dash-section-head" style={{ marginBottom: 0 }}>
+          <div>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>User Profile</h3>
+            <p className="dash-section-sub">Saved automatically for reports and emergency contact readiness.</p>
+          </div>
+          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            Updated {new Date(userProfile.updatedAt).toLocaleTimeString()}
+          </span>
+        </div>
+
+        <div className="household-form-grid">
+          <label className="form-field">
+            <span>Full Name</span>
+            <input
+              type="text"
+              className="text-input"
+              placeholder="Your name"
+              value={userProfile.fullName}
+              onChange={(e) => onUpdateUserProfile({ fullName: e.target.value })}
+            />
+          </label>
+
+          <label className="form-field">
+            <span>Role</span>
+            <select
+              className="select-input"
+              value={userProfile.role}
+              onChange={(e) => onUpdateUserProfile({ role: e.target.value })}
+            >
+              {USER_ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="form-field">
+            <span>Email</span>
+            <input
+              type="email"
+              className="text-input"
+              placeholder="name@example.com"
+              value={userProfile.email}
+              onChange={(e) => onUpdateUserProfile({ email: e.target.value })}
+            />
+          </label>
+
+          <label className="form-field">
+            <span>Phone</span>
+            <input
+              type="tel"
+              className="text-input"
+              placeholder="(555) 123-4567"
+              value={userProfile.phone}
+              onChange={(e) => onUpdateUserProfile({ phone: e.target.value })}
+            />
+          </label>
+
+          <label className="form-field">
+            <span>Emergency Contact Name</span>
+            <input
+              type="text"
+              className="text-input"
+              placeholder="Out-of-area contact"
+              value={userProfile.emergencyContactName}
+              onChange={(e) => onUpdateUserProfile({ emergencyContactName: e.target.value })}
+            />
+          </label>
+
+          <label className="form-field">
+            <span>Emergency Contact Phone</span>
+            <input
+              type="tel"
+              className="text-input"
+              placeholder="(555) 987-6543"
+              value={userProfile.emergencyContactPhone}
+              onChange={(e) => onUpdateUserProfile({ emergencyContactPhone: e.target.value })}
+            />
+          </label>
+        </div>
       </section>
 
       <div className="dash-split-grid">
@@ -70,7 +165,22 @@ export function SettingsView({
         </section>
 
         <section className="card card-pad" style={{ display: 'grid', gap: '1rem', alignContent: 'start' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Preferences &amp; Data</h3>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>Local Storage Database</h3>
+
+          <div className="kpi-strip">
+            <div className="kpi-box">
+              <div className="kpi-val">{assessmentsCount}</div>
+              <div className="kpi-lbl">Properties</div>
+            </div>
+            <div className="kpi-box">
+              <div className="kpi-val">{snapshotsCount}</div>
+              <div className="kpi-lbl">Snapshots</div>
+            </div>
+            <div className="kpi-box">
+              <div className="kpi-val">{followUpCount}</div>
+              <div className="kpi-lbl">Checklist Tasks</div>
+            </div>
+          </div>
 
           <div className="dash-list-row">
             <div>
@@ -86,9 +196,9 @@ export function SettingsView({
 
           <div className="dash-list-row">
             <div>
-              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Export Assessment Backup</div>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Export Full Database</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Download all saved properties and notes as JSON.
+                Download user profile, assessment results, and follow-up checklist as JSON.
               </div>
             </div>
             <button type="button" className="btn" onClick={onExportJson}>
@@ -98,9 +208,9 @@ export function SettingsView({
 
           <div className="dash-list-row">
             <div>
-              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Reset Sample Data</div>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Reset Local Storage</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Restore default Maple Street Residence sample assessment.
+                Restore default sample property, profile, and checklist.
               </div>
             </div>
             <button
