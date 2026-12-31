@@ -13,7 +13,7 @@ export function Dashboard({
   const [riskFilter, setRiskFilter] = useState('all');
   const [showAllCompleted, setShowAllCompleted] = useState(false);
 
-  const { overallScore, grade, categoryStats, actionItems, counts } = scoreResult;
+  const { overallScore, grade, categoryStats, actionItems, counts, priorityCounts } = scoreResult;
   const totalChecks = ASSESSMENT_ITEMS.length;
   const completedChecksCount = counts.safe + counts.na;
   const completionPct = Math.round((completedChecksCount / totalChecks) * 100);
@@ -21,8 +21,9 @@ export function Dashboard({
   const pendingTasks = actionItems.filter((item) => !item.mitigated);
   const identifiedRisks = actionItems.filter((item) => {
     if (item.mitigated) return false;
-    if (riskFilter === 'risk') return item.rawStatus === 'risk';
-    if (riskFilter === 'attention') return item.rawStatus === 'attention';
+    if (riskFilter === 'high' || riskFilter === 'medium' || riskFilter === 'low') {
+      return item.priorityTier === riskFilter;
+    }
     return true;
   });
 
@@ -174,7 +175,7 @@ export function Dashboard({
               <p className="dash-section-sub">Active hazards requiring attention or remediation.</p>
             </div>
 
-            <div className="view-tabs no-print" role="group" aria-label="Filter identified risks">
+            <div className="view-tabs no-print" role="group" aria-label="Filter identified risks by priority">
               <button
                 type="button"
                 className="view-tab"
@@ -186,41 +187,56 @@ export function Dashboard({
               <button
                 type="button"
                 className="view-tab"
-                aria-selected={riskFilter === 'risk'}
-                onClick={() => setRiskFilter('risk')}
+                aria-selected={riskFilter === 'high'}
+                onClick={() => setRiskFilter('high')}
               >
-                High ({counts.risk})
+                High ({priorityCounts.high})
               </button>
               <button
                 type="button"
                 className="view-tab"
-                aria-selected={riskFilter === 'attention'}
-                onClick={() => setRiskFilter('attention')}
+                aria-selected={riskFilter === 'medium'}
+                onClick={() => setRiskFilter('medium')}
               >
-                Attention ({counts.attention})
+                Medium ({priorityCounts.medium})
+              </button>
+              <button
+                type="button"
+                className="view-tab"
+                aria-selected={riskFilter === 'low'}
+                onClick={() => setRiskFilter('low')}
+              >
+                Low ({priorityCounts.low})
               </button>
             </div>
           </div>
 
           {identifiedRisks.length === 0 ? (
             <div className="dash-empty">
-              No active risks in this filter. Your home is in great shape!
+              No active risks in this priority tier.
             </div>
           ) : (
             <div className="dash-list">
-              {identifiedRisks.map((item) => (
-                <div key={item.id} className="dash-list-row">
-                  <div style={{ display: 'grid', gap: '0.25rem', flex: 1 }}>
-                    <div className="item-title-row">
-                      <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>{item.title}</span>
-                      <span className={`badge badge-${item.rawStatus === 'risk' ? 'critical' : 'medium'}`}>
-                        {item.rawStatus === 'risk' ? 'High Risk' : 'Attention'}
+              {identifiedRisks.map((item) => {
+                const tierClass =
+                  item.priorityTier === 'high'
+                    ? 'critical'
+                    : item.priorityTier === 'medium'
+                    ? 'medium'
+                    : 'low';
+                return (
+                  <div key={item.id} className="dash-list-row">
+                    <div style={{ display: 'grid', gap: '0.25rem', flex: 1 }}>
+                      <div className="item-title-row">
+                        <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>{item.title}</span>
+                        <span className={`badge badge-${tierClass}`}>
+                          {item.priorityLabel}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        {categoryNameMap[item.categoryId]} · Risk Score {item.priorityScore} · {item.effort}
                       </span>
                     </div>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {categoryNameMap[item.categoryId]} · {item.effort} · {item.estimatedCost}
-                    </span>
-                  </div>
                   <div className="no-print" style={{ display: 'flex', gap: '0.4rem' }}>
                     <button
                       type="button"
@@ -241,7 +257,8 @@ export function Dashboard({
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

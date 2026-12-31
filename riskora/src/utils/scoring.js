@@ -52,8 +52,80 @@ export function getRiskGrade(score) {
   };
 }
 
+function getHouseholdRiskBoost(item, household = {}) {
+  const floors = household.floors || 1;
+  const children = household.children || 0;
+  const elderly = household.elderly || 0;
+  const pets = household.pets || 0;
+
+  let boost = 0;
+  const reasons = [];
+
+  if (floors >= 2 && ['fire-escape', 'struct-stairs', 'struct-railings', 'struct-windows'].includes(item.id)) {
+    boost += 10;
+    reasons.push('Multi-story household');
+  }
+  if (children > 0 && ['env-chemicals', 'struct-windows', 'struct-railings', 'elec-grounding', 'gas-cooking'].includes(item.id)) {
+    boost += 10;
+    reasons.push('Children present');
+  }
+  if (elderly > 0 && ['struct-stairs', 'struct-floors', 'sec-lighting', 'gas-cooking'].includes(item.id)) {
+    boost += 10;
+    reasons.push('Elderly residents');
+  }
+  if (pets > 0 && ['env-chemicals', 'prep-evacuation', 'env-kit'].includes(item.id)) {
+    boost += 8;
+    reasons.push('Pets in home');
+  }
+
+  return { boost, reasons };
+}
+
+/**
+ * Categorizes an identified risk into High, Medium, or Low priority
+ * based on status severity, life-safety weight, regional hazards, and household profile.
+ */
+export function classifyRiskPriority(item, rawStatus, matchingHazards, household) {
+  const statusBase = rawStatus === 'risk' ? 60 : 28;
+  const severityPoints =
+    item.severity === 'critical' ? 30 : item.severity === 'high' ? 20 : item.severity === 'medium' ? 10 : 0;
+  const hazardPoints = matchingHazards.length * 15;
+  const { boost: householdPoints, reasons: householdReasons } = getHouseholdRiskBoost(item, household);
+
+  const priorityScore = statusBase + severityPoints + hazardPoints + householdPoints;
+
+  const reasons = [];
+  if (rawStatus === 'risk') reasons.push('Flagged High Risk');
+  if (item.severity === 'critical' || item.severity === 'high') reasons.push(`${item.severity} severity`);
+  if (matchingHazards.length > 0) reasons.push('Regional hazard match');
+  reasons.push(...householdReasons);
+
+  if (priorityScore >= 75) {
+    return {
+      priorityTier: 'high',
+      priorityLabel: 'High Priority',
+      priorityScore,
+      priorityReasons: reasons,
+    };
+  }
+  if (priorityScore >= 45) {
+    return {
+      priorityTier: 'medium',
+      priorityLabel: 'Medium Priority',
+      priorityScore,
+      priorityReasons: reasons,
+    };
+  }
+  return {
+    priorityTier: 'low',
+    priorityLabel: 'Low Priority',
+    priorityScore,
+    priorityReasons: reasons,
+  };
+}
+
 export function calculateAssessmentScore(assessment) {
-  const { responses = {}, hazards = [], propertyType = 'single-family' } = assessment;
+  const { responses = {}, hazards = [], propertyType = 'single-family', household = {} } = assessment;
   const propMeta = PROPERTY_TYPES.find((p) => p.id === propertyType) || PROPERTY_TYPES[0];
 
   let totalWeightedEarned = 0;
@@ -108,6 +180,8 @@ export function calculateAssessmentScore(assessment) {
 
     if (rawStatus === 'risk' || rawStatus === 'attention') {
       const potentialGain = possiblePts * (1 - factor);
+      const priority = classifyRiskPriority(item, rawStatus, matchingHazards, household);
+
       actionItems.push({
         ...item,
         rawStatus,
@@ -115,10 +189,7 @@ export function calculateAssessmentScore(assessment) {
         note: resp.note || '',
         matchingHazards,
         potentialGain: Math.round(potentialGain * 10) / 10,
-        priorityRank:
-          (rawStatus === 'risk' ? 100 : 40) +
-          (item.severity === 'critical' ? 30 : item.severity === 'high' ? 20 : 10) +
-          matchingHazards.length * 15,
+        ...priority,
       });
     }
   });
@@ -127,15 +198,26 @@ export function calculateAssessmentScore(assessment) {
     stat.score = stat.possible > 0 ? Math.round((stat.earned / stat.possible) * 100) : 100;
   });
 
-  // Subtle property-type calibration only when there is unmitigated risk
   const rawOverall = totalWeightedPossible > 0 ? (totalWeightedEarned / totalWeightedPossible) * 100 : 100;
   const riskGap = 100 - rawOverall;
   const calibratedScore = Math.max(0, Math.min(100, Math.round(100 - riskGap * propMeta.baseModifier)));
 
   actionItems.sort((a, b) => {
     if (a.mitigated !== b.mitigated) return a.mitigated ? 1 : -1;
-    return b.priorityRank - a.priorityRank;
+    return b.priorityScore - a.priorityScore;
   });
+
+  const priorityGroups = {
+    high: actionItems.filter((i) => !i.mitigated && i.priorityTier === 'high'),
+    medium: actionItems.filter((i) => !i.mitigated && i.priorityTier === 'medium'),
+    low: actionItems.filter((i) => !i.mitigated && i.priorityTier === 'low'),
+  };
+
+  const priorityCounts = {
+    high: priorityGroups.high.length,
+    medium: priorityGroups.medium.length,
+    low: priorityGroups.low.length,
+  };
 
   const allCounts = Object.values(categoryStats).reduce(
     (acc, c) => ({
@@ -152,6 +234,8 @@ export function calculateAssessmentScore(assessment) {
     grade: getRiskGrade(calibratedScore),
     categoryStats: Object.values(categoryStats),
     actionItems,
+    priorityGroups,
+    priorityCounts,
     counts: allCounts,
   };
 }
