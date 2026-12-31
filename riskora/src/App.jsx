@@ -618,9 +618,8 @@ export default function App() {
 
         {activeNav === 'guidelines' && (
           <SafetyGuidelines
-            onStartZoneAssessment={(catId) => {
-              setInspectorCategory(catId);
-              setAssessmentSubTab('inspector');
+            onStartZoneAssessment={(subTab) => {
+              setAssessmentSubTab(subTab);
               setActiveNav('assessment');
             }}
           />

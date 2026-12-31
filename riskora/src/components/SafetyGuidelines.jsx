@@ -1,6 +1,116 @@
 import { useState } from 'react';
-import { CATEGORIES } from '../data/assessmentData';
-import { CategoryIcon } from './Icons';
+import { CategoryIcon, GasBurnerIcon, ShieldCheckIcon, ZapIcon } from './Icons';
+
+const GUIDELINE_TOPICS = [
+  {
+    id: 'fire',
+    title: 'Fire Safety & Prevention',
+    short: 'Fire Safety',
+    accent: '#ef4444',
+    assessmentTab: 'fire-safety',
+    summary: 'Early smoke detection, fire extinguisher readiness, and 2-minute escape planning.',
+    instructions: [
+      {
+        id: 'fg-1',
+        heading: 'Smoke & CO Detector Placement',
+        detail: 'Install interconnected smoke alarms inside every bedroom, outside sleeping areas, and on every floor. Test monthly and replace units every 10 years.',
+      },
+      {
+        id: 'fg-2',
+        heading: 'PASS Fire Extinguisher Technique',
+        detail: 'Keep a 5-lb UL-rated ABC extinguisher within 10 ft of the kitchen: Pull the pin, Aim at the base of the fire, Squeeze the lever, and Sweep side to side.',
+      },
+      {
+        id: 'fg-3',
+        heading: 'Closed-Door & Two-Exit Escape Plan',
+        detail: 'Sleep with bedroom doors closed to slow smoke spread, keep two exit routes clear per room, and set an outdoor family meeting point.',
+      },
+    ],
+    dos: ['Clean dryer lint traps after every load and clear metal exhaust ducts yearly.', 'Keep space heaters 3 ft away from curtains, bedding, and furniture.'],
+    donts: ['Never leave candles, incense, or stovetop cooking unattended.', 'Never disable a chirping smoke alarm—replace the battery or unit immediately.'],
+  },
+  {
+    id: 'electrical',
+    title: 'Electrical Safety',
+    short: 'Electrical',
+    accent: '#f59e0b',
+    assessmentTab: 'electrical-safety',
+    summary: 'Preventing electrical fires and shocks from damaged cords, overloaded outlets, and faulty grounding.',
+    instructions: [
+      {
+        id: 'eg-1',
+        heading: 'Inspect Cords & Wall Plates',
+        detail: 'Check appliance cords for fraying, cracks, or exposed copper. Replace damaged cords immediately and check for warm or discolored outlet faceplates.',
+      },
+      {
+        id: 'eg-2',
+        heading: 'Avoid Overloaded Sockets',
+        detail: 'Never daisy-chain power strips or extension cords. Plug high-draw appliances (heaters, microwaves, AC units) directly into dedicated wall outlets.',
+      },
+      {
+        id: 'eg-3',
+        heading: 'Test GFCI & Label Breakers',
+        detail: 'Press the Test/Reset buttons on kitchen, bathroom, laundry, and outdoor GFCI outlets monthly, and label every breaker in the main panel.',
+      },
+    ],
+    dos: ['Maintain 36 inches of clear, unobstructed space in front of the electrical panel.', 'Use tamper-resistant receptacles or outlet covers if children are present.'],
+    donts: ['Never run electrical cords underneath rugs, carpets, or heavy furniture.', 'Never touch electrical switches or panels with wet hands or while standing on damp floors.'],
+  },
+  {
+    id: 'gas',
+    title: 'Gas & Kitchen Safety',
+    short: 'Gas & Kitchen',
+    accent: '#0ea5e9',
+    assessmentTab: 'gas-kitchen',
+    summary: 'Safe LPG handling, leak detection, kitchen ventilation, and grease-fire response.',
+    instructions: [
+      {
+        id: 'gg-1',
+        heading: 'LPG Hose & Regulator Checks',
+        detail: 'Use only certified reinforced LPG tubing within its expiry date, inspect clamps for tightness, and keep cylinders upright in a cool, ventilated space.',
+      },
+      {
+        id: 'gg-2',
+        heading: 'Soap-Water Leak Test & Detector',
+        detail: 'Brush soapy water on cylinder valves and pipe joints—expanding bubbles indicate a leak. Install a combustible gas/LPG detector near floor level.',
+      },
+      {
+        id: 'gg-3',
+        heading: 'Ventilation & Grease Fire Control',
+        detail: 'Run the exterior-vented range hood while cooking, turn pot handles inward, and keep a tight-fitting metal lid nearby to smother pan flare-ups.',
+      },
+    ],
+    dos: ['Turn off the LPG regulator/cylinder valve when away overnight or on trips.', 'If you smell gas: open windows, avoid all switches/flames, evacuate, and call for help outside.'],
+    donts: ['Never pour water on a grease or oil fire—smother it with a metal lid or use an ABC/K extinguisher.', 'Never test for a gas leak using a match or lighter.'],
+  },
+  {
+    id: 'accidents',
+    title: 'Household Accident Prevention',
+    short: 'Household Accidents',
+    accent: '#10b981',
+    assessmentTab: 'structural-safety',
+    summary: 'Preventing falls, poisoning, scalds, and injuries for children, elderly residents, and pets.',
+    instructions: [
+      {
+        id: 'ag-1',
+        heading: 'Stair, Floor & Fall Prevention',
+        detail: 'Anchor handrails firmly into wall studs, add non-slip treads on smooth stairs, secure area rugs with non-slip pads, and keep walkways well lit.',
+      },
+      {
+        id: 'ag-2',
+        heading: 'Balcony, Window & Railing Safety',
+        detail: 'Verify baluster gaps are 4 inches or less and install quick-release window opening limiters on upper floors to prevent falls.',
+      },
+      {
+        id: 'ag-3',
+        heading: 'Chemical, Medication & Scald Protection',
+        detail: 'Store cleaning agents, solvents, and medications in locked high cabinets; set water heaters to 120°F (49°C) to prevent scalds.',
+      },
+    ],
+    dos: ['Keep a stocked first-aid kit and emergency contact card in an easy-to-reach location.', 'Anchor heavy bookcases and TVs to wall studs in earthquake zones or homes with children.'],
+    donts: ['Never store chemicals or fuels in unmarked food/drink bottles.', 'Never leave clutter, cords, or wet spills on stairs and hallways.'],
+  },
+];
 
 const SEASONAL_TASKS = [
   {
@@ -37,95 +147,180 @@ const SEASONAL_TASKS = [
   },
 ];
 
-const GUIDELINES_BY_ZONE = {
-  fire: [
-    'Install interconnected smoke alarms on every level, inside each bedroom, and outside sleeping areas; replace units every 10 years.',
-    'Keep a UL-rated ABC fire extinguisher within 10 feet of the kitchen and check the pressure gauge monthly.',
-    'Use rigid or semi-rigid metal ducting for clothes dryers and clean the exhaust line annually.',
-  ],
-  water: [
-    'Label the main water shutoff valve clearly and exercise it twice a year so it turns smoothly in an emergency.',
-    'Replace rubber washing machine and toilet supply hoses with burst-proof braided stainless steel.',
-    'Place smart water leak sensors under sinks, behind the washer, and inside the water heater drain pan.',
-  ],
-  structural: [
-    'Inspect the foundation annually for widening horizontal cracks (>1/4 inch) or moisture intrusion.',
-    'Ensure all interior and exterior stairs have firmly anchored handrails and non-slip surfaces.',
-    'Maintain 5–30 feet of defensible clearance around the home in wildfire-prone regions.',
-  ],
-  security: [
-    'Equip exterior doors with 1-inch throw deadbolts and 3-inch screws anchored into the wall stud.',
-    'Keep bedroom egress windows unobstructed and store a compact escape ladder in 2nd-floor bedrooms.',
-    'Ensure reflective 4-inch house numbers are clearly visible from the street for emergency responders.',
-  ],
-  environment: [
-    'Test for radon every 2 years (mitigate if levels reach 4.0 pCi/L or higher).',
-    'Store paints, solvents, and fuels in ventilated, child-safe areas away from ignition sources.',
-    'Maintain a 72-hour emergency kit with 1 gallon of water per person per day, first-aid supplies, and power banks.',
-  ],
-};
+function TopicIcon({ id, size = 18 }) {
+  if (id === 'fire') return <CategoryIcon id="fire" size={size} />;
+  if (id === 'electrical') return <ZapIcon size={size} />;
+  if (id === 'gas') return <GasBurnerIcon size={size} />;
+  return <ShieldCheckIcon size={size} />;
+}
 
 export function SafetyGuidelines({ onStartZoneAssessment }) {
+  const [selectedTopic, setSelectedTopic] = useState('all');
   const [query, setQuery] = useState('');
+  const [reviewedIds, setReviewedIds] = useState({});
 
   const q = query.trim().toLowerCase();
 
+  const totalInstructions = GUIDELINE_TOPICS.reduce((s, t) => s + t.instructions.length, 0);
+  const reviewedCount = Object.values(reviewedIds).filter(Boolean).length;
+
+  function toggleReviewed(id) {
+    setReviewedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
+
+  const visibleTopics = GUIDELINE_TOPICS.filter((topic) => {
+    if (selectedTopic !== 'all' && topic.id !== selectedTopic) return false;
+    if (!q) return true;
+    const text = [
+      topic.title,
+      topic.summary,
+      ...topic.instructions.map((i) => `${i.heading} ${i.detail}`),
+      ...topic.dos,
+      ...topic.donts,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return text.includes(q);
+  });
+
   return (
     <div className="dashboard-grid">
+      {/* Header + Search */}
       <section className="card card-pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
-          <h2 className="dash-section-title">Home Safety Guidelines</h2>
+          <h2 className="dash-section-title">Interactive Safety Guidelines</h2>
           <p className="dash-section-sub">
-            Best-practice residential standards across all five Riskora inspection zones.
+            Step-by-step instructions for fire, electrical, gas, and household accident prevention.
           </p>
         </div>
-        <input
-          type="search"
-          className="text-input"
-          placeholder="Filter safety guidelines..."
-          aria-label="Filter safety guidelines"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          style={{ minWidth: '230px' }}
-        />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <span className="badge badge-hazard mono">
+            {reviewedCount} / {totalInstructions} Reviewed
+          </span>
+          <input
+            type="search"
+            className="text-input"
+            placeholder="Search safety instructions..."
+            aria-label="Search safety instructions"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={{ minWidth: '220px' }}
+          />
+        </div>
       </section>
 
-      <div className="dash-split-grid">
-        {CATEGORIES.map((cat) => {
-          const rules = GUIDELINES_BY_ZONE[cat.id].filter((r) =>
-            !q ? true : r.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)
-          );
-          if (rules.length === 0) return null;
+      {/* Topic Filter Pills */}
+      <div className="category-pills no-print" role="group" aria-label="Filter guideline topics">
+        <button
+          type="button"
+          className="category-pill"
+          aria-pressed={selectedTopic === 'all'}
+          onClick={() => setSelectedTopic('all')}
+        >
+          <span>All Topics</span>
+          <span className="pill-score">{GUIDELINE_TOPICS.length}</span>
+        </button>
+        {GUIDELINE_TOPICS.map((topic) => (
+          <button
+            key={topic.id}
+            type="button"
+            className="category-pill"
+            aria-pressed={selectedTopic === topic.id}
+            onClick={() => setSelectedTopic(topic.id)}
+          >
+            <TopicIcon id={topic.id} size={15} />
+            <span>{topic.short}</span>
+          </button>
+        ))}
+      </div>
 
-          return (
-            <article key={cat.id} className="card card-pad" style={{ display: 'grid', gap: '0.85rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <span className="zone-icon" style={{ color: cat.accent, width: '36px', height: '36px' }}>
-                    <CategoryIcon id={cat.id} size={18} />
+      {/* Interactive Guideline Topic Cards */}
+      {visibleTopics.length === 0 ? (
+        <div className="card card-pad dash-empty">
+          No safety instructions match your search query.
+        </div>
+      ) : (
+        <div className="dash-split-grid">
+          {visibleTopics.map((topic) => (
+            <article key={topic.id} className="card card-pad" style={{ display: 'grid', gap: '1rem', alignContent: 'start' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <span className="zone-icon" style={{ color: topic.accent, width: '38px', height: '38px' }}>
+                    <TopicIcon id={topic.id} size={20} />
                   </span>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>{cat.name}</h3>
+                  <div>
+                    <h3 style={{ fontSize: '1.02rem', fontWeight: 700 }}>{topic.title}</h3>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{topic.summary}</p>
+                  </div>
                 </div>
+
                 <button
                   type="button"
                   className="btn no-print"
                   style={{ padding: '0.35rem 0.7rem', fontSize: '0.78rem' }}
-                  onClick={() => onStartZoneAssessment(cat.id)}
+                  onClick={() => onStartZoneAssessment(topic.assessmentTab)}
                 >
-                  Inspect Zone
+                  Run Assessment →
                 </button>
               </div>
 
-              <ul className="guideline-list">
-                {rules.map((rule) => (
-                  <li key={rule}>{rule}</li>
+              <div className="dash-list">
+                {topic.instructions.map((inst) => (
+                  <label key={inst.id} className="dash-task-row">
+                    <input
+                      type="checkbox"
+                      className="action-checkbox"
+                      checked={Boolean(reviewedIds[inst.id])}
+                      onChange={() => toggleReviewed(inst.id)}
+                    />
+                    <div style={{ display: 'grid', gap: '0.2rem' }}>
+                      <span
+                        style={{
+                          fontWeight: 600,
+                          fontSize: '0.88rem',
+                          textDecoration: reviewedIds[inst.id] ? 'line-through' : 'none',
+                          opacity: reviewedIds[inst.id] ? 0.65 : 1,
+                        }}
+                      >
+                        {inst.heading}
+                      </span>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                        {inst.detail}
+                      </span>
+                    </div>
+                  </label>
                 ))}
-              </ul>
-            </article>
-          );
-        })}
-      </div>
+              </div>
 
+              <div className="dos-donts-grid">
+                <div className="dos-box">
+                  <strong style={{ fontSize: '0.78rem', color: 'var(--risk-low-text)', textTransform: 'uppercase' }}>
+                    Do
+                  </strong>
+                  <ul className="guideline-list" style={{ fontSize: '0.8rem' }}>
+                    {topic.dos.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="donts-box">
+                  <strong style={{ fontSize: '0.78rem', color: 'var(--risk-critical-text)', textTransform: 'uppercase' }}>
+                    Don&apos;t
+                  </strong>
+                  <ul className="guideline-list" style={{ fontSize: '0.8rem' }}>
+                    {topic.donts.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Seasonal Maintenance Cadence */}
       <section className="card card-pad" aria-label="Seasonal Maintenance Calendar">
         <div className="dash-section-head">
           <div>

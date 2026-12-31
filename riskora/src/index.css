@@ -1428,6 +1428,36 @@
     gap: 0.65rem;
     align-content: start;
   }
+
+  .dos-donts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 560px) {
+    .dos-donts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .dos-box,
+  .donts-box {
+    background: var(--bg-surface-muted);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.75rem;
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+
+  .dos-box {
+    border-left: 3px solid var(--risk-low);
+  }
+
+  .donts-box {
+    border-left: 3px solid var(--risk-critical);
+  }
 }
 
 @layer utilities {
