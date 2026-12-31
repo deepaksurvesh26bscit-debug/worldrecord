@@ -135,6 +135,15 @@ export function ZapIcon({ size = 16 }) {
   );
 }
 
+export function GasBurnerIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2c1 3 4 4.5 4 8a4 4 0 1 1-8 0c0-2 1-3.5 2-5 0 1.5 1 2 2 2 0-2 0-3.5 0-5Z" />
+      <rect width="16" height="4" x="4" y="17" rx="1" />
+    </svg>
+  );
+}
+
 export function CategoryIcon({ id, size = 16 }) {
   switch (id) {
     case 'fire':

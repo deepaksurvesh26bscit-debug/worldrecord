@@ -12,6 +12,7 @@ import { ActionPlan } from './components/ActionPlan';
 import { AssessmentPrep } from './components/AssessmentPrep';
 import { FireSafetyAssessment } from './components/FireSafetyAssessment';
 import { ElectricalSafetyAssessment } from './components/ElectricalSafetyAssessment';
+import { GasKitchenAssessment } from './components/GasKitchenAssessment';
 import { Dashboard } from './components/Dashboard';
 import { SafetyGuidelines } from './components/SafetyGuidelines';
 import { ChecklistHistory } from './components/ChecklistHistory';
@@ -460,6 +461,15 @@ export default function App() {
                 type="button"
                 role="tab"
                 className="view-tab"
+                aria-selected={assessmentSubTab === 'gas-kitchen'}
+                onClick={() => setAssessmentSubTab('gas-kitchen')}
+              >
+                Gas &amp; Kitchen
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="view-tab"
                 aria-selected={assessmentSubTab === 'inspector'}
                 onClick={() => setAssessmentSubTab('inspector')}
               >
@@ -528,6 +538,11 @@ export default function App() {
                   />
                 ) : assessmentSubTab === 'electrical-safety' ? (
                   <ElectricalSafetyAssessment
+                    assessment={activeAssessment}
+                    onUpdateItem={handleUpdateItem}
+                  />
+                ) : assessmentSubTab === 'gas-kitchen' ? (
+                  <GasKitchenAssessment
                     assessment={activeAssessment}
                     onUpdateItem={handleUpdateItem}
                   />
