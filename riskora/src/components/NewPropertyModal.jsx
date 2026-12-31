@@ -7,6 +7,7 @@ export function NewPropertyModal({ onClose, onCreate }) {
   const [yearBuilt, setYearBuilt] = useState('2005');
   const [sqft, setSqft] = useState('1800');
   const [preset, setPreset] = useState('blank');
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -16,14 +17,31 @@ export function NewPropertyModal({ onClose, onCreate }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  function validate() {
+    const nextErrors = {};
+    if (name.trim().length < 2) {
+      nextErrors.name = 'Enter a property name (at least 2 characters).';
+    }
+    const yearNum = Number(yearBuilt);
+    if (!Number.isFinite(yearNum) || yearNum < 1800 || yearNum > 2030) {
+      nextErrors.yearBuilt = 'Year built must be between 1800 and 2030.';
+    }
+    const sqftNum = Number(sqft);
+    if (!Number.isFinite(sqftNum) || sqftNum < 200 || sqftNum > 25000) {
+      nextErrors.sqft = 'Area must be between 200 and 25,000 sq ft.';
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  }
+
   function handleSubmit(e) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!validate()) return;
     onCreate({
       name: name.trim(),
       propertyType,
-      yearBuilt: Number(yearBuilt) || 2000,
-      sqft: Number(sqft) || 1500,
+      yearBuilt: Math.round(Number(yearBuilt)),
+      sqft: Math.round(Number(sqft)),
       preset,
     });
   }
@@ -38,12 +56,12 @@ export function NewPropertyModal({ onClose, onCreate }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <form className="modal-panel" onSubmit={handleSubmit}>
+      <form className="modal-panel" onSubmit={handleSubmit} noValidate>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 id="new-prop-title" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
             New Home Assessment
           </h2>
-          <button type="button" className="btn" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="btn btn-icon" onClick={onClose} aria-label="Close modal">
             ✕
           </button>
         </div>
@@ -55,13 +73,18 @@ export function NewPropertyModal({ onClose, onCreate }) {
             className="text-input"
             placeholder="e.g., Oakwood Duplex or Lake Cabin"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+            }}
+            aria-invalid={Boolean(errors.name)}
             required
             autoFocus
           />
+          {errors.name && <span className="field-error">{errors.name}</span>}
         </label>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+        <div className="form-two-col">
           <label className="form-field">
             <span>Property Type</span>
             <select
@@ -85,12 +108,17 @@ export function NewPropertyModal({ onClose, onCreate }) {
               max="2030"
               className="text-input"
               value={yearBuilt}
-              onChange={(e) => setYearBuilt(e.target.value)}
+              onChange={(e) => {
+                setYearBuilt(e.target.value);
+                if (errors.yearBuilt) setErrors((prev) => ({ ...prev, yearBuilt: undefined }));
+              }}
+              aria-invalid={Boolean(errors.yearBuilt)}
             />
+            {errors.yearBuilt && <span className="field-error">{errors.yearBuilt}</span>}
           </label>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+        <div className="form-two-col">
           <label className="form-field">
             <span>Approx. Area (sq ft)</span>
             <input
@@ -99,8 +127,13 @@ export function NewPropertyModal({ onClose, onCreate }) {
               max="25000"
               className="text-input"
               value={sqft}
-              onChange={(e) => setSqft(e.target.value)}
+              onChange={(e) => {
+                setSqft(e.target.value);
+                if (errors.sqft) setErrors((prev) => ({ ...prev, sqft: undefined }));
+              }}
+              aria-invalid={Boolean(errors.sqft)}
             />
+            {errors.sqft && <span className="field-error">{errors.sqft}</span>}
           </label>
 
           <label className="form-field">
@@ -110,7 +143,7 @@ export function NewPropertyModal({ onClose, onCreate }) {
               value={preset}
               onChange={(e) => setPreset(e.target.value)}
             >
-              <option value="blank">Clean Baseline (All Safe)</option>
+              <option value="blank">Clean Baseline (Unchecked)</option>
               <option value="sample">Sample Findings</option>
             </select>
           </label>

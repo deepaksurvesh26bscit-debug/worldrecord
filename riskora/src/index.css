@@ -1458,6 +1458,84 @@
   .donts-box {
     border-left: 3px solid var(--risk-critical);
   }
+
+  /* Responsive Form Validation & Mobile/Tablet Optimization */
+  .form-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 520px) {
+    .form-two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field-error {
+    font-size: 0.76rem;
+    color: var(--risk-critical-text);
+    font-weight: 500;
+  }
+
+  .text-input[aria-invalid='true'],
+  .select-input[aria-invalid='true'] {
+    border-color: var(--risk-critical);
+  }
+
+  .property-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 960px) {
+    .property-bar {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .property-bar > .view-tabs {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
+  .view-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  @media (min-width: 680px) and (max-width: 1079px) {
+    .charts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .charts-grid > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .charts-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .btn,
+    .view-tab,
+    .category-pill {
+      min-height: 38px;
+    }
+
+    .topbar-inner {
+      gap: 0.65rem;
+    }
+
+    .rec-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }
 
 @layer utilities {

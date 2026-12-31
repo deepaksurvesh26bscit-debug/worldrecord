@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { PROPERTY_TYPES } from '../data/assessmentData';
 
 const USER_ROLES = ['Homeowner', 'Renter / Tenant', 'Landlord / Property Manager', 'Safety Inspector'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function SettingsView({
   userProfile,
@@ -15,6 +17,26 @@ export function SettingsView({
   onExportJson,
   onResetSample,
 }) {
+  const [emailError, setEmailError] = useState('');
+  const [nameError, setNameError] = useState('');
+
+  function handleEmailChange(val) {
+    onUpdateUserProfile({ email: val });
+    if (val.trim() && !EMAIL_RE.test(val.trim())) {
+      setEmailError('Enter a valid email address.');
+    } else {
+      setEmailError('');
+    }
+  }
+
+  function handlePropertyNameChange(val) {
+    if (!val.trim()) {
+      setNameError('Property name cannot be empty.');
+    } else {
+      setNameError('');
+    }
+    onUpdateProperty({ name: val });
+  }
   return (
     <div className="dashboard-grid">
       <section className="card card-pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
@@ -73,8 +95,10 @@ export function SettingsView({
               className="text-input"
               placeholder="name@example.com"
               value={userProfile.email}
-              onChange={(e) => onUpdateUserProfile({ email: e.target.value })}
+              onChange={(e) => handleEmailChange(e.target.value)}
+              aria-invalid={Boolean(emailError)}
             />
+            {emailError && <span className="field-error">{emailError}</span>}
           </label>
 
           <label className="form-field">
@@ -122,11 +146,13 @@ export function SettingsView({
               type="text"
               className="text-input"
               value={assessment.name}
-              onChange={(e) => onUpdateProperty({ name: e.target.value })}
+              onChange={(e) => handlePropertyNameChange(e.target.value)}
+              aria-invalid={Boolean(nameError)}
             />
+            {nameError && <span className="field-error">{nameError}</span>}
           </label>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+          <div className="form-two-col">
             <label className="form-field">
               <span>Property Type</span>
               <select

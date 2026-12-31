@@ -17,11 +17,11 @@ export function HouseholdForm({
   const data = { ...DEFAULT_HOUSEHOLD, ...household };
 
   function updateField(field, rawValue) {
-    const num = Math.max(0, Math.min(99, Number(rawValue) || 0));
-    const next = { ...data, [field]: num };
-    if (field === 'floors' && next.floors < 1) next.floors = 1;
-    if (field === 'residents' && next.residents < 1) next.residents = 1;
-    onChangeHousehold(next);
+    const parsed = parseInt(rawValue, 10);
+    const min = field === 'floors' || field === 'residents' ? 1 : 0;
+    const max = field === 'floors' ? 20 : 50;
+    const num = Number.isNaN(parsed) ? min : Math.max(min, Math.min(max, parsed));
+    onChangeHousehold({ ...data, [field]: num });
   }
 
   const advisories = [];

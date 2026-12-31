@@ -120,16 +120,28 @@ export default function App() {
   }
 
   function handleUpdateItem(itemId, patch) {
-    updateActiveAssessment((curr) => ({
-      ...curr,
-      responses: {
-        ...curr.responses,
-        [itemId]: {
-          ...(curr.responses[itemId] || { status: 'safe', note: '', mitigated: false }),
-          ...patch,
+    updateActiveAssessment((curr) => {
+      const existing = curr.responses[itemId] || { status: 'unanswered', note: '', mitigated: false };
+      const next = { ...existing, ...patch };
+      if (patch.status === 'safe') {
+        next.mitigated = false;
+        next.taskStatus = 'complete';
+      } else if (patch.status === 'na') {
+        next.mitigated = false;
+        next.taskStatus = undefined;
+      } else if (patch.status === 'risk' || patch.status === 'attention') {
+        if (!patch.taskStatus) {
+          next.taskStatus = next.mitigated ? 'complete' : 'pending';
+        }
+      }
+      return {
+        ...curr,
+        responses: {
+          ...curr.responses,
+          [itemId]: next,
         },
-      },
-    }));
+      };
+    });
   }
 
   function handleToggleHazard(hazardId) {
@@ -152,6 +164,13 @@ export default function App() {
       propertyType,
       yearBuilt,
       sqft,
+      household: {
+        floors: 1,
+        residents: 1,
+        children: 0,
+        elderly: 0,
+        pets: 0,
+      },
       hazards: [],
       updatedAt: new Date().toISOString(),
       responses: createDefaultResponses(preset),

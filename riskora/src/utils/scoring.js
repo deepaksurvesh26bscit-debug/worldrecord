@@ -1,4 +1,4 @@
-import { ASSESSMENT_ITEMS, CATEGORIES, PROPERTY_TYPES } from '../data/assessmentData';
+import { ASSESSMENT_ITEMS, CATEGORIES, PROPERTY_TYPES } from '../data/assessmentData.js';
 
 const STATUS_SCORE_FACTOR = {
   safe: 1.0,
