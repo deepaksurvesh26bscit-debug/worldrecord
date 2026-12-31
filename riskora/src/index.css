@@ -1411,6 +1411,23 @@
     display: grid;
     gap: 0.1rem;
   }
+
+  /* Personalized Recommendations */
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .rec-card {
+    background: var(--bg-surface-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+  }
 }
 
 @layer utilities {

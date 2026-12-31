@@ -239,3 +239,93 @@ export function calculateAssessmentScore(assessment) {
     counts: allCounts,
   };
 }
+
+export function generatePersonalizedRecommendations(assessment, scoreResult) {
+  const { household = {}, hazards = [], yearBuilt = 2000, propertyType = 'single-family' } = assessment;
+  const openItems = scoreResult.actionItems.filter((item) => !item.mitigated);
+
+  const recommendations = openItems.map((item) => {
+    const contextNotes = [];
+    if (item.rawStatus === 'risk') {
+      contextNotes.push('Flagged as High Risk in your assessment');
+    } else {
+      contextNotes.push('Marked Needs Attention in your assessment');
+    }
+
+    if (item.matchingHazards.length > 0) {
+      contextNotes.push(`amplified by your ${item.matchingHazards.join('/')} exposure`);
+    }
+
+    if ((household.children || 0) > 0 && ['env-chemicals', 'struct-windows', 'struct-railings', 'elec-grounding', 'gas-cooking'].includes(item.id)) {
+      contextNotes.push('critical with children in the home');
+    }
+    if ((household.elderly || 0) > 0 && ['struct-stairs', 'struct-floors', 'sec-lighting', 'gas-cooking'].includes(item.id)) {
+      contextNotes.push('high impact for elderly residents');
+    }
+    if ((household.floors || 1) >= 2 && ['fire-escape', 'struct-stairs', 'struct-railings', 'struct-windows'].includes(item.id)) {
+      contextNotes.push(`important for your ${household.floors}-story layout`);
+    }
+    if ((household.pets || 0) > 0 && ['env-chemicals', 'prep-evacuation', 'env-kit'].includes(item.id)) {
+      contextNotes.push('needed for pet safety');
+    }
+
+    const timeframe =
+      item.priorityTier === 'high'
+        ? 'Immediate (24–48 hrs)'
+        : item.priorityTier === 'medium'
+        ? 'This Week'
+        : 'This Month';
+
+    return {
+      id: `rec-${item.id}`,
+      itemId: item.id,
+      categoryId: item.categoryId,
+      title: item.title,
+      priorityTier: item.priorityTier,
+      priorityLabel: item.priorityLabel,
+      timeframe,
+      why: `${contextNotes.join(' · ')}.${item.note ? ` Your note: “${item.note}”` : ''}`,
+      action: item.remediation,
+      estimatedCost: item.estimatedCost,
+      effort: item.effort,
+      potentialGain: item.potentialGain,
+    };
+  });
+
+  // Add property/household proactive tip when open items are low
+  if (recommendations.length < 3 && yearBuilt < 1985) {
+    recommendations.push({
+      id: 'rec-proactive-age',
+      itemId: 'fire-panel',
+      categoryId: 'fire',
+      title: `Pre-1985 Home Wiring & Plumbing Check (${propertyType})`,
+      priorityTier: 'medium',
+      priorityLabel: 'Proactive Tip',
+      timeframe: 'This Month',
+      why: `Built in ${yearBuilt}: older homes benefit from periodic AFCI/GFCI and supply-line checks even when no active defects are visible.`,
+      action: 'Schedule a preventive electrical panel & supply-valve inspection every 2–3 years.',
+      estimatedCost: '$0–$150',
+      effort: 'Pro Inspection',
+      potentialGain: 0,
+    });
+  }
+
+  if (recommendations.length < 3 && hazards.length > 0) {
+    recommendations.push({
+      id: 'rec-proactive-hazard',
+      itemId: 'prep-evacuation',
+      categoryId: 'environment',
+      title: 'Seasonal Regional Hazard Drill',
+      priorityTier: 'low',
+      priorityLabel: 'Proactive Tip',
+      timeframe: 'This Month',
+      why: `Tailored to your selected regional exposures (${hazards.join(', ')}).`,
+      action: 'Review emergency shutoffs and run a 5-minute household evacuation drill at the start of each season.',
+      estimatedCost: '$0',
+      effort: 'Quick Win (15m)',
+      potentialGain: 0,
+    });
+  }
+
+  return recommendations;
+}

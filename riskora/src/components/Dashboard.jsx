@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ASSESSMENT_ITEMS, CATEGORIES } from '../data/assessmentData';
 import { AlertTriangleIcon, CategoryIcon, CheckCircleIcon, ClipboardCheckIcon, ShieldCheckIcon } from './Icons';
 import { RiskCharts } from './RiskCharts';
+import { PersonalizedRecommendations } from './PersonalizedRecommendations';
 
 export function Dashboard({
   assessment,
@@ -115,6 +116,14 @@ export function Dashboard({
       {/* Risk Analysis Charts */}
       <RiskCharts
         scoreResult={scoreResult}
+        onSelectCategoryInInspector={onSelectCategoryInInspector}
+      />
+
+      {/* Personalized Safety Recommendations */}
+      <PersonalizedRecommendations
+        assessment={assessment}
+        scoreResult={scoreResult}
+        onToggleMitigated={onToggleMitigated}
         onSelectCategoryInInspector={onSelectCategoryInInspector}
       />
 
