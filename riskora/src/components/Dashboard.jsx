@@ -3,6 +3,7 @@ import { ASSESSMENT_ITEMS, CATEGORIES } from '../data/assessmentData';
 import { AlertTriangleIcon, CategoryIcon, CheckCircleIcon, ClipboardCheckIcon, ShieldCheckIcon } from './Icons';
 import { RiskCharts } from './RiskCharts';
 import { PersonalizedRecommendations } from './PersonalizedRecommendations';
+import { FollowUpChecklist } from './FollowUpChecklist';
 
 export function Dashboard({
   assessment,
@@ -123,6 +124,14 @@ export function Dashboard({
       <PersonalizedRecommendations
         assessment={assessment}
         scoreResult={scoreResult}
+        onToggleMitigated={onToggleMitigated}
+        onSelectCategoryInInspector={onSelectCategoryInInspector}
+      />
+
+      {/* Prioritized Follow-Up Checklist */}
+      <FollowUpChecklist
+        followUpChecklist={scoreResult.followUpChecklist}
+        onUpdateItem={onUpdateItem}
         onToggleMitigated={onToggleMitigated}
         onSelectCategoryInInspector={onSelectCategoryInInspector}
       />

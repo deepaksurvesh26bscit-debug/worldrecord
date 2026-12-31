@@ -586,7 +586,7 @@ export function createDefaultResponses(preset = 'sample') {
   if (preset === 'blank') {
     const empty = {};
     ASSESSMENT_ITEMS.forEach((item) => {
-      empty[item.id] = { status: 'safe', note: '', mitigated: false };
+      empty[item.id] = { status: 'unanswered', note: '', mitigated: false };
     });
     return empty;
   }
@@ -620,7 +620,7 @@ export function createDefaultResponses(preset = 'sample') {
     'struct-windows': { status: 'attention', note: '2nd-floor guest window needs opening limiter.', mitigated: false },
     'struct-floors': { status: 'safe', note: '', mitigated: false },
     'struct-railings': { status: 'safe', note: 'Handrails anchored into studs.', mitigated: false },
-    'struct-envelope': { status: 'safe', note: '', mitigated: false },
+    'struct-envelope': { status: 'unanswered', note: '', mitigated: false },
 
     'sec-egress': { status: 'safe', note: 'All bedrooms clear; escape ladder in hall.', mitigated: false },
     'sec-doors': { status: 'safe', note: '', mitigated: false },
@@ -636,7 +636,7 @@ export function createDefaultResponses(preset = 'sample') {
     'prep-contacts': { status: 'safe', note: 'Laminated sheet posted inside pantry door.', mitigated: false },
     'prep-flashlights': { status: 'safe', note: 'LED flashlights + power bank charged.', mitigated: false },
     'prep-evacuation': { status: 'attention', note: 'Need waterproof pouch for insurance & ID copies.', mitigated: false },
-    'env-sensors': { status: 'safe', note: '', mitigated: false },
+    'env-sensors': { status: 'unanswered', note: '', mitigated: false },
   };
 
   return sampleStatuses;

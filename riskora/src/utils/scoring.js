@@ -8,11 +8,11 @@ const STATUS_SCORE_FACTOR = {
 };
 
 export function getEffectiveStatus(response) {
-  if (!response) return 'safe';
+  if (!response || !response.status) return 'unanswered';
   if (response.mitigated && (response.status === 'risk' || response.status === 'attention')) {
     return 'safe';
   }
-  return response.status || 'safe';
+  return response.status;
 }
 
 export function getRiskGrade(score) {
@@ -142,15 +142,17 @@ export function calculateAssessmentScore(assessment) {
       attentionCount: 0,
       riskCount: 0,
       naCount: 0,
+      incompleteCount: 0,
       totalItems: 0,
     };
   });
 
   const actionItems = [];
+  const incompleteItems = [];
 
   ASSESSMENT_ITEMS.forEach((item) => {
-    const resp = responses[item.id] || { status: 'safe', note: '', mitigated: false };
-    const rawStatus = resp.status || 'safe';
+    const resp = responses[item.id] || { status: 'unanswered', note: '', mitigated: false };
+    const rawStatus = resp.status || 'unanswered';
     const effectiveStatus = getEffectiveStatus(resp);
     const catStat = categoryStats[item.categoryId];
     catStat.totalItems += 1;
@@ -160,11 +162,28 @@ export function calculateAssessmentScore(assessment) {
       return;
     }
 
+    const matchingHazards = item.hazardTags.filter((tag) => hazards.includes(tag));
+
+    if (effectiveStatus === 'unanswered') {
+      catStat.incompleteCount += 1;
+      const priority = classifyRiskPriority(item, 'attention', matchingHazards, household);
+      incompleteItems.push({
+        ...item,
+        rawStatus: 'unanswered',
+        mitigated: false,
+        note: resp.note || '',
+        matchingHazards,
+        potentialGain: 0,
+        followUpType: 'incomplete',
+        ...priority,
+      });
+      return;
+    }
+
     if (effectiveStatus === 'safe') catStat.safeCount += 1;
     if (effectiveStatus === 'attention') catStat.attentionCount += 1;
     if (effectiveStatus === 'risk') catStat.riskCount += 1;
 
-    const matchingHazards = item.hazardTags.filter((tag) => hazards.includes(tag));
     const hazardMultiplier = matchingHazards.length > 0 ? 1.25 : 1.0;
     const categoryWeight = catStat.weight;
 
@@ -189,6 +208,7 @@ export function calculateAssessmentScore(assessment) {
         note: resp.note || '',
         matchingHazards,
         potentialGain: Math.round(potentialGain * 10) / 10,
+        followUpType: 'unsafe',
         ...priority,
       });
     }
@@ -225,15 +245,24 @@ export function calculateAssessmentScore(assessment) {
       attention: acc.attention + c.attentionCount,
       risk: acc.risk + c.riskCount,
       na: acc.na + c.naCount,
+      incomplete: acc.incomplete + c.incompleteCount,
     }),
-    { safe: 0, attention: 0, risk: 0, na: 0 }
+    { safe: 0, attention: 0, risk: 0, na: 0, incomplete: 0 }
   );
+
+  // Automatically generate prioritized follow-up checklist combining unsafe & incomplete responses
+  const followUpChecklist = [
+    ...actionItems.filter((i) => !i.mitigated),
+    ...incompleteItems,
+  ].sort((a, b) => b.priorityScore - a.priorityScore);
 
   return {
     overallScore: calibratedScore,
     grade: getRiskGrade(calibratedScore),
     categoryStats: Object.values(categoryStats),
     actionItems,
+    incompleteItems,
+    followUpChecklist,
     priorityGroups,
     priorityCounts,
     counts: allCounts,
